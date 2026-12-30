@@ -69,6 +69,18 @@ pnpm db:seed
 
 The seed creates a local admin (`admin@saaslaunchpad.com` / `admin123`). It is for local development only: do not run the seed against production, or change that password straight away.
 
+### Blog access
+
+Managing the blog is a site-wide permission, separate from team roles (every new sign-up owns its own team). Only users with a blog role can write posts, moderate comments or upload media. The seed admin gets `admin`. To grant or remove it:
+
+```bash
+pnpm blog:role someone@example.com admin    # all posts, categories, tags, comments, media
+pnpm blog:role someone@example.com author   # write and manage the blog
+pnpm blog:role someone@example.com none     # remove access
+```
+
+The user needs to sign out and in again for the change to apply.
+
 Setup Firebase Push Notifications
 
 ```bash

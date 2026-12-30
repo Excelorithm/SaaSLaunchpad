@@ -6,7 +6,7 @@ import { MediaGrid } from './media-grid';
 export default async function BlogMediaPage() {
   const user = await getUser();
   
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     redirect('/dashboard');
   }
 

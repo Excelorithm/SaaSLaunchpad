@@ -9,7 +9,7 @@ import { Plus } from 'lucide-react';
 export default async function BlogCategoriesPage() {
   const user = await getUser();
   
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     redirect('/dashboard');
   }
 

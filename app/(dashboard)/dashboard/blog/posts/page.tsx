@@ -9,7 +9,7 @@ import { Plus, FileText, Users, MessageSquare, Eye } from 'lucide-react';
 export default async function BlogPostsPage() {
   const user = await getUser();
   
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     redirect('/dashboard');
   }
 

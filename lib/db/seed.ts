@@ -119,6 +119,7 @@ async function createBlogAuthor() {
         name: 'Admin User',
         email: adminEmail,
         role: 'owner',
+        blogRole: 'admin',
       })
       .returning();
     userId = newUser.id;
@@ -138,6 +139,10 @@ async function createBlogAuthor() {
     } as any);
   } else {
     userId = existingUser.id;
+
+    if (!existingUser.blogRole) {
+      await db.update(users).set({ blogRole: 'admin' }).where(eq(users.id, userId));
+    }
 
     const [existingAuthor] = await db
       .select()

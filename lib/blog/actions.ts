@@ -58,7 +58,7 @@ const categorySchema = z.object({
 export const createCategory = validatedActionWithUser(
   categorySchema,
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to manage categories' };
     }
 
@@ -89,7 +89,7 @@ export const updateCategory = validatedActionWithUser(
     parentId: z.coerce.number().optional(),
   }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to manage categories' };
     }
 
@@ -114,7 +114,7 @@ export const updateCategory = validatedActionWithUser(
 export const deleteCategory = validatedActionWithUser(
   z.object({ id: z.coerce.number() }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to manage categories' };
     }
 
@@ -132,7 +132,7 @@ const tagSchema = z.object({
 export const createTag = validatedActionWithUser(
   tagSchema,
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to manage tags' };
     }
 
@@ -155,7 +155,7 @@ export const createTag = validatedActionWithUser(
 export const deleteTag = validatedActionWithUser(
   z.object({ id: z.coerce.number() }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to manage tags' };
     }
 
@@ -189,7 +189,7 @@ const postSchema = z.object({
 export const createPost = validatedActionWithUser(
   postSchema,
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to create posts' };
     }
 
@@ -258,7 +258,7 @@ export const updatePost = validatedActionWithUser(
     tagIds: z.array(z.coerce.number()).optional(),
   }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to update posts' };
     }
 
@@ -303,7 +303,7 @@ export const updatePost = validatedActionWithUser(
 export const deletePost = validatedActionWithUser(
   z.object({ id: z.coerce.number() }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to delete posts' };
     }
 
@@ -326,7 +326,7 @@ export async function uploadMediaAction(
   formData: FormData
 ): Promise<ActionState> {
   const user = await getUser();
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     return { error: 'You do not have permission to upload media' };
   }
 
@@ -374,7 +374,7 @@ export const deleteMedia = validatedActionWithUser(
     storageProvider: z.string(),
   }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to delete media' };
     }
 
@@ -449,7 +449,7 @@ export const moderateComment = validatedActionWithUser(
     status: z.enum(['pending', 'approved', 'spam', 'trash']),
   }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to moderate comments' };
     }
 
@@ -462,7 +462,7 @@ export const moderateComment = validatedActionWithUser(
 export const removeComment = validatedActionWithUser(
   z.object({ id: z.coerce.number() }),
   async (data, _, user) => {
-    if (!canManageBlog(user.role)) {
+    if (!canManageBlog(user.blogRole)) {
       return { error: 'You do not have permission to delete comments' };
     }
 

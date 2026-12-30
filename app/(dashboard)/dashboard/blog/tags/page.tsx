@@ -6,7 +6,7 @@ import { TagsList } from './tags-list';
 export default async function BlogTagsPage() {
   const user = await getUser();
   
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     redirect('/dashboard');
   }
 

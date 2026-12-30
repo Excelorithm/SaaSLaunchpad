@@ -14,7 +14,7 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
   const { id } = await params;
   const user = await getUser();
   
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     redirect('/dashboard');
   }
 

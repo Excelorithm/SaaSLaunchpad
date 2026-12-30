@@ -6,7 +6,7 @@ import { PostForm } from '@/components/blog/post-form';
 export default async function NewPostPage() {
   const user = await getUser();
   
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     redirect('/dashboard');
   }
 
