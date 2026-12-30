@@ -1,22 +1,25 @@
-import admin from "firebase-admin";
+import { cert, getApp, initializeApp, type App } from "firebase-admin/app";
+import { getMessaging as getAdminMessaging, type MulticastMessage } from "firebase-admin/messaging";
 
-export const app = (() => {
+// Initialise lazily so the app can build and run without Firebase credentials
+// when push notifications are disabled or use another provider.
+export const getFirebaseAdminApp = (): App => {
     try {
-        return admin.app();
+        return getApp();
     } catch (error) {
-        return admin.initializeApp({
-            credential: admin.credential.cert({
+        return initializeApp({
+            credential: cert({
                 projectId: process.env.FIREBASE_ADMIN_PROJECT_ID,
                 clientEmail: process.env.FIREBASE_ADMIN_CLIENT_EMAIL,
                 privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY,
             }),
         });
     }
-})();
+};
 
-export const getMessaging = app.messaging;
+export const getMessaging = () => getAdminMessaging(getFirebaseAdminApp());
 
-export const sendMessage = async (message: admin.messaging.MulticastMessage) => {
+export const sendMessage = async (message: MulticastMessage) => {
     const response = await getMessaging().sendEachForMulticast(message);
     const failedTokens: string[] = [];
     if (response.failureCount > 0) {
