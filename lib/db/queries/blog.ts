@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, inArray, or, sql, count, isNull, isNotNull } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, or, sql, count, isNull, isNotNull, type SQL } from 'drizzle-orm';
 import { db } from '../drizzle';
 import {
   blogAuthors,
@@ -324,19 +324,18 @@ export async function getBlogPosts(options: BlogPostsQueryOptions = {}) {
     commentCount: blogPosts.commentCount,
     createdAt: blogPosts.createdAt,
     updatedAt: blogPosts.updatedAt,
-    author: {
-      id: blogAuthors.id,
-      bio: blogAuthors.bio,
-      user: {
-        id: users.id,
-        name: users.name,
-        email: users.email,
-        image: users.image,
-      },
-    },
-  }).from(blogPosts);
+    authorBio: blogAuthors.bio,
+    authorUserId: users.id,
+    authorUserName: users.name,
+    authorUserEmail: users.email,
+    authorUserImage: users.image,
+  })
+    .from(blogPosts)
+    .innerJoin(blogAuthors, eq(blogPosts.authorId, blogAuthors.id))
+    .innerJoin(users, eq(blogAuthors.userId, users.id))
+    .$dynamic();
 
-  const conditions = [];
+  const conditions: SQL[] = [];
   
   if (status) {
     conditions.push(eq(blogPosts.status, status));
@@ -356,13 +355,9 @@ export async function getBlogPosts(options: BlogPostsQueryOptions = {}) {
         ilike(blogPosts.title, `%${search}%`),
         ilike(blogPosts.excerpt, `%${search}%`),
         ilike(blogPosts.content, `%${search}%`)
-      )
+      )!
     );
   }
-
-  query = query
-    .innerJoin(blogAuthors, eq(blogPosts.authorId, blogAuthors.id))
-    .innerJoin(users, eq(blogAuthors.userId, users.id));
 
   if (conditions.length > 0) {
     query = query.where(and(...conditions));
@@ -373,10 +368,24 @@ export async function getBlogPosts(options: BlogPostsQueryOptions = {}) {
     : orderBy === 'likeCount' ? blogPosts.likeCount
     : blogPosts.createdAt;
 
-  const posts = await query
+  const rows = await query
     .orderBy(orderDirection === 'desc' ? desc(orderColumn) : orderColumn)
     .limit(limit)
     .offset(offset);
+
+  const posts = rows.map(({ authorBio, authorUserId, authorUserName, authorUserEmail, authorUserImage, ...post }) => ({
+    ...post,
+    author: {
+      id: post.authorId,
+      bio: authorBio,
+      user: {
+        id: authorUserId,
+        name: authorUserName,
+        email: authorUserEmail,
+        image: authorUserImage,
+      },
+    },
+  }));
 
   let filteredPosts = posts;
   
@@ -759,7 +768,7 @@ export async function deleteBlogMedia(id: number) {
   await db.delete(blogMedia).where(eq(blogMedia.id, id));
 }
 
-export async function togglePostLike(postId: number, userId?: string, ipAddress?: string) {
+export async function togglePostLike(postId: number, userId?: string, ipAddress: string = 'unknown') {
   const conditions = userId
     ? and(eq(blogPostLikes.postId, postId), eq(blogPostLikes.userId, userId))
     : and(eq(blogPostLikes.postId, postId), eq(blogPostLikes.ipAddress, ipAddress));
@@ -793,7 +802,7 @@ export async function togglePostLike(postId: number, userId?: string, ipAddress?
   }
 }
 
-export async function hasUserLiked(postId: number, userId?: string, ipAddress?: string) {
+export async function hasUserLiked(postId: number, userId?: string, ipAddress: string = 'unknown') {
   const conditions = userId
     ? and(eq(blogPostLikes.postId, postId), eq(blogPostLikes.userId, userId))
     : and(eq(blogPostLikes.postId, postId), eq(blogPostLikes.ipAddress, ipAddress));
@@ -922,7 +931,12 @@ export async function ensureBlogAuthor(userId: string) {
   let author = await getBlogAuthorByUserId(userId);
   
   if (!author) {
-    author = await createBlogAuthor({ userId });
+    await createBlogAuthor({ userId });
+    author = await getBlogAuthorByUserId(userId);
+  }
+
+  if (!author) {
+    throw new Error('Could not create blog author');
   }
   
   return author;

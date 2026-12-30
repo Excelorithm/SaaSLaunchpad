@@ -44,3 +44,7 @@ PRIVATE_NOTES.md
 
 public/firebase-messaging-sw.js
 lib/pushNotifications/firebase/service-account-key.json
+# Playwright and local uploads
+/test-results/
+/playwright-report/
+/uploads/

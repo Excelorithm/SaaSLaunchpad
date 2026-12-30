@@ -1,6 +1,6 @@
 "use client"
 
-import { BuiltInProviderType } from "@auth/core/providers"
+import type { BuiltInProviderType } from "next-auth/providers/index"
 import { signIn, LiteralUnion, ClientSafeProvider } from "next-auth/react"
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

@@ -41,11 +41,14 @@ Welcome to the SaasLaunchpad! This project is designed to help you quickly build
 
 ## Getting Started
 
+You need Node.js 20.19+ (22 or 24 recommended). This project uses **pnpm only**: the version is pinned in `package.json` (`packageManager`) and `pnpm-lock.yaml` is the only lockfile. Do not use `npm install` or `yarn`.
+
 Clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/Excelorithm/SaaSLaunchpad
 cd SaaSLaunchpad
+corepack enable   # makes the pinned pnpm version available
 pnpm install
 ```
 
@@ -63,6 +66,8 @@ Run database migrations and seed the database with initial data:
 pnpm db:migrate
 pnpm db:seed
 ```
+
+The seed creates a local admin (`admin@saaslaunchpad.com` / `admin123`). It is for local development only: do not run the seed against production, or change that password straight away.
 
 Setup Firebase Push Notifications
 
@@ -83,6 +88,8 @@ To handle Stripe webhooks locally, use the Stripe CLI:
 ```bash
 stripe listen --forward-to localhost:3000/api/stripe/webhook
 ```
+
+For automated tests without Stripe keys you can point the app at [stripe-mock](https://github.com/stripe/stripe-mock) by setting `STRIPE_API_BASE=http://localhost:12111`. Leave `STRIPE_API_BASE` unset in production.
 
 ## Testing Stripe Payments
 

@@ -24,7 +24,7 @@ interface Media {
   altText: string | null;
   title: string | null;
   caption: string | null;
-  createdAt: string;
+  createdAt: Date | string;
 }
 
 interface MediaGridProps {

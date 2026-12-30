@@ -1,7 +1,7 @@
 import { db } from './drizzle';
-import { blogCategories, blogTags, blogAuthors, blogPosts, blogPostCategories, blogPostTags, users } from './schema';
+import { blogCategories, blogTags, blogAuthors, blogPosts, blogPostCategories, blogPostTags, users, teams, teamMembers } from './schema';
 import { eq } from 'drizzle-orm';
-import crypto from 'crypto';
+import { hashPassword } from '../auth/password';
 
 async function createStripeProducts() {
   console.log('Creating Stripe products and prices...');
@@ -102,7 +102,7 @@ async function createBlogAuthor() {
 
   const adminEmail = 'admin@saaslaunchpad.com';
   const adminPassword = 'admin123';
-  const passwordHash = crypto.createHash('sha256').update(adminPassword).digest('hex');
+  const passwordHash = await hashPassword(adminPassword);
 
   const [existingUser] = await db
     .select()
@@ -151,6 +151,18 @@ async function createBlogAuthor() {
         bio: 'Admin user and content creator for SaaSLaunchpad.',
       });
     }
+  }
+
+  // Give the admin a team so /dashboard and billing work right after seeding
+  // (normal sign-ups get one in handleSignup).
+  const [membership] = await db
+    .select()
+    .from(teamMembers)
+    .where(eq(teamMembers.userId, userId))
+    .limit(1);
+  if (!membership) {
+    const [team] = await db.insert(teams).values({ name: "Admin User Team's" }).returning();
+    await db.insert(teamMembers).values({ teamId: team.id, userId, role: 'owner' });
   }
 
   console.log('Blog author created successfully.');

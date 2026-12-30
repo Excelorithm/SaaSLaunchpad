@@ -7,8 +7,18 @@ import {
   updateTeamSubscription
 } from '@/lib/db/queries';
 
+// Optional: point the client at a local Stripe mock (e.g. stripe/stripe-mock)
+// for tests, with STRIPE_API_BASE=http://localhost:12111. Unset in production.
+const stripeApiBase = process.env.STRIPE_API_BASE ? new URL(process.env.STRIPE_API_BASE) : null;
+
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-01-27.acacia'
+  // Keep the API version this app was built against; stripe@17.7 types only list the newest one.
+  apiVersion: '2025-01-27.acacia' as Stripe.LatestApiVersion,
+  ...(stripeApiBase && {
+    host: stripeApiBase.hostname,
+    port: stripeApiBase.port || undefined,
+    protocol: stripeApiBase.protocol.replace(':', '') as 'http' | 'https',
+  }),
 });
 
 export async function createCheckoutSession({

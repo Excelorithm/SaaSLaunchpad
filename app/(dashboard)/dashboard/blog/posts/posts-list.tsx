@@ -28,11 +28,11 @@ interface Post {
   slug: string;
   status: string;
   visibility: string;
-  publishedAt: string | null;
+  publishedAt: Date | string | null;
   viewCount: number;
   likeCount: number;
   commentCount: number;
-  createdAt: string;
+  createdAt: Date | string;
   author: {
     id: number;
     user: {

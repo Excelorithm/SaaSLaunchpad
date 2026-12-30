@@ -9,9 +9,11 @@ export const requestPermission = async () => {
         if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
             await OneSignal.init({
                 appId: process.env.NEXT_PUBLIC_ONESIGNAL_APP_ID || '',
+                // Only `enable` is set; OneSignal fills in its own defaults for the
+                // other Subscription Bell fields that react-onesignal's types mark as required.
                 notifyButton: {
                     enable: true,
-                },
+                } as NonNullable<Parameters<typeof OneSignal.init>[0]['notifyButton']>,
                 allowLocalhostAsSecureOrigin: true
             });
 

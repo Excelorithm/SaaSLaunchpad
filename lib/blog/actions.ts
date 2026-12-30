@@ -421,7 +421,7 @@ export async function submitCommentAction(
 
   const validated = commentSchema.safeParse(data);
   if (!validated.success) {
-    return { error: validated.error.errors[0].message };
+    return { error: validated.error.issues[0].message };
   }
 
   if (!authorId && (!validated.data.guestName || !validated.data.guestEmail)) {

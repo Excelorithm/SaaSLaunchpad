@@ -12,7 +12,7 @@ import type { SessionStrategy } from 'next-auth';
 import EmailProvider from "next-auth/providers/email";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { addInvitedUserToTeam, createTeam, updateUser } from "../db/queries";
-import crypto from 'crypto';
+import { hashPassword, verifyPassword } from './password';
 import { eq, and } from 'drizzle-orm';
 
 export const authOptions = (req?: Request) => ({
@@ -64,10 +64,23 @@ export const authOptions = (req?: Request) => ({
                     return null;
                 }
 
-                const passwordHash = crypto.createHash('sha256').update(credentials.password as string).digest('hex');
+                const { valid, needsRehash } = await verifyPassword(credentials.password as string, account.access_token);
 
-                if (passwordHash !== account.access_token) {
+                if (!valid) {
                     return null;
+                }
+
+                if (needsRehash) {
+                    // Upgrade a legacy unsalted SHA-256 hash to bcrypt on successful sign-in.
+                    await db
+                        .update(accounts)
+                        .set({ access_token: await hashPassword(credentials.password as string) })
+                        .where(
+                            and(
+                                eq(accounts.provider, 'credentials'),
+                                eq(accounts.providerAccountId, account.providerAccountId)
+                            )
+                        );
                 }
 
                 const [user] = await db

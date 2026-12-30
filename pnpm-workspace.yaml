@@ -1,0 +1,7 @@
+allowBuilds:
+  '@firebase/util': true
+  esbuild: true
+  protobufjs: true
+overrides:
+  # drizzle-kit still pulls esbuild 0.18 through the deprecated @esbuild-kit loader (GHSA-67mh-4wv8-2f99)
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0
