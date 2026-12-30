@@ -8,8 +8,13 @@ export async function GET(
 ) {
   try {
     const { path: pathSegments } = await params;
-    const uploadDir = process.env.UPLOAD_DIR || './uploads';
-    const filePath = path.join(uploadDir, ...pathSegments);
+    const uploadDir = path.resolve(process.env.UPLOAD_DIR || './uploads');
+    const filePath = path.resolve(uploadDir, ...pathSegments);
+
+    // Block path traversal (e.g. an encoded "../") outside the upload folder.
+    if (!filePath.startsWith(uploadDir + path.sep)) {
+      return new NextResponse('File not found', { status: 404 });
+    }
 
     const file = await fs.readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
@@ -30,6 +35,9 @@ export async function GET(
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=31536000, immutable',
+        // Uploaded files (SVG in particular) must never run scripts on this origin.
+        'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+        'X-Content-Type-Options': 'nosniff',
       },
     });
   } catch (error) {

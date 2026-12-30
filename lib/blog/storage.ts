@@ -168,7 +168,12 @@ export async function deleteFile(filePath: string, storageProvider: StorageProvi
       Key: filePath,
     }));
   } else {
-    const fullPath = path.join(config.uploadDir || './uploads', filePath);
+    const uploadDir = path.resolve(config.uploadDir || './uploads');
+    const fullPath = path.resolve(uploadDir, filePath);
+    // Never delete anything outside the upload folder.
+    if (!fullPath.startsWith(uploadDir + path.sep)) {
+      return;
+    }
     try {
       await fs.unlink(fullPath);
     } catch {
