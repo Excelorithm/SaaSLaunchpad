@@ -49,7 +49,8 @@ export function BlogSearch() {
         type="submit"
         className="bg-orange-500 hover:bg-orange-600 text-white rounded-full px-6"
       >
-        <Search className="h-4 w-4" />
+        <Search className="h-4 w-4" aria-hidden="true" />
+        <span className="sr-only">Search</span>
       </Button>
     </form>
   );
