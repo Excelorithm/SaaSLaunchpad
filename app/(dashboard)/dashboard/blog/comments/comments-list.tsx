@@ -23,7 +23,7 @@ interface Comment {
   status: string;
   guestName: string | null;
   guestEmail: string | null;
-  createdAt: string;
+  createdAt: Date | string;
   post: {
     id: number;
     title: string;

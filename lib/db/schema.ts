@@ -8,7 +8,8 @@ import {
   primaryKey,
   boolean,
   index,
-  uniqueIndex
+  uniqueIndex,
+  type AnyPgColumn
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 import type { AdapterAccountType } from "@auth/core/adapters"
@@ -249,7 +250,7 @@ export const blogComments = pgTable('blog_comments', {
   postId: integer('post_id')
     .notNull()
     .references(() => blogPosts.id, { onDelete: 'cascade' }),
-  parentId: integer('parent_id').references(() => blogComments.id, { onDelete: 'cascade' }),
+  parentId: integer('parent_id').references((): AnyPgColumn => blogComments.id, { onDelete: 'cascade' }),
   authorId: integer('author_id').references(() => blogAuthors.id),
   guestName: varchar('guest_name', { length: 100 }),
   guestEmail: varchar('guest_email', { length: 255 }),
