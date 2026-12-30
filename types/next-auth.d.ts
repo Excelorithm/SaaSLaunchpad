@@ -5,6 +5,7 @@ declare module "next-auth" {
     user: {
       id: string,
       role: string,
+      blogRole: string | null,
     } & DefaultSession["user"]
   }
 }

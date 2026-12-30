@@ -98,6 +98,7 @@ export const authOptions = (req?: Request) => ({
                     name: user.name,
                     email: user.email,
                     role: user.role,
+                    blogRole: user.blogRole,
                 };
             }
         }),
@@ -110,6 +111,7 @@ export const authOptions = (req?: Request) => ({
             if (account) {
                 token.id = user?.id;
                 token.role = user?.role;
+                token.blogRole = user?.blogRole ?? null;
                 token.provider = account?.provider;
                 token.type = account?.type;
             }
@@ -125,6 +127,7 @@ export const authOptions = (req?: Request) => ({
         async session({ session, token }: { session: any, token: any }) {
             session.user.id = token?.id;
             session.user.role = token?.role;
+            session.user.blogRole = token?.blogRole ?? null;
             return session;
         },
     },

@@ -6,7 +6,7 @@ import { CommentsList } from './comments-list';
 export default async function BlogCommentsPage() {
   const user = await getUser();
   
-  if (!user || !canManageBlog(user.role)) {
+  if (!user || !canManageBlog(user.blogRole)) {
     redirect('/dashboard');
   }
 

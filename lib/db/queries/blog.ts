@@ -942,10 +942,12 @@ export async function ensureBlogAuthor(userId: string) {
   return author;
 }
 
-export function canManageBlog(userRole: string): boolean {
-  return userRole === 'owner' || userRole === 'admin' || userRole === 'author';
+// Blog access uses the site-wide users.blogRole, not the team role: every self sign-up
+// owns its own team, so the team role must not grant rights over the public blog.
+export function canManageBlog(blogRole: string | null | undefined): boolean {
+  return blogRole === 'admin' || blogRole === 'author';
 }
 
-export function canManageAllPosts(userRole: string): boolean {
-  return userRole === 'owner' || userRole === 'admin';
+export function canManageAllPosts(blogRole: string | null | undefined): boolean {
+  return blogRole === 'admin';
 }

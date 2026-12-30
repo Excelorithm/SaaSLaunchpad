@@ -19,6 +19,8 @@ export const users = pgTable('users', {
   name: varchar('name', { length: 100 }),
   email: varchar('email', { length: 255 }).notNull().unique(),
   role: varchar('role', { length: 20 }).notNull().default('member'),
+  // Site-wide blog permission, separate from the team role above: 'admin' | 'author' | null.
+  blogRole: varchar('blog_role', { length: 20 }),
   image: text("image"),
   emailVerified: timestamp("emailVerified", { mode: "date" }),
   createdAt: timestamp('created_at').notNull().defaultNow(),

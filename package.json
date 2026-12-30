@@ -9,6 +9,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
+    "blog:role": "tsx lib/db/scripts/blog-role.ts",
     "push:setup": "tsx lib/notifications/push/setup.ts",
     "generate-firebase-sw": "node terminal_scripts/generate-firebase-sw.js"
   },
